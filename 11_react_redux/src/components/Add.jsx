@@ -3,12 +3,14 @@ import { useDispatch, useSelector } from "react-redux";
 import { add, handleEdit } from "../features/inventorySlice";
 
 const Add = () => {
+
     const [input, setInput] = useState({
         name: "",
         qty: "",
         price: "",
         category: "",
     });
+
     const { editValue } = useSelector((state) => state.inventory);
 
     useEffect(() => {
@@ -16,6 +18,7 @@ const Add = () => {
             setInput(editValue);
         }
     }, [editValue]);
+
     const dispatch = useDispatch()
 
     const handleChange = (field, e) => {
@@ -56,7 +59,9 @@ const Add = () => {
             });
         }
     };
+
     console.log("input", input);
+    
     return (
         <>
             <h1>inventory form</h1>
