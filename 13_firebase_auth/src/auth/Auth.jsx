@@ -1,15 +1,24 @@
+
 import React, { useState } from "react";
+import {
+  signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
+} from "firebase/auth";
+
+import { auth } from "../config/firebase";
 
 const Auth = () => {
-  const [input, setInput] = useState({
+  const [isLogin, setIsLogin] = useState(true);
+
+  const [authData, setAuthData] = useState({
     email: "",
     password: "",
   });
 
-  const [isSignUp, setIsSignUp] = useState(false);
+  const [user, setUser] = useState("");
 
   const handleChange = (field, e) => {
-    setInput((prev) => ({
+    setAuthData((prev) => ({
       ...prev,
       [field]: e.target.value,
     }));
@@ -18,47 +27,71 @@ const Auth = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    console.log("Input Data:", input);
+    try {
+      if (isLogin) {
+        const result = await signInWithEmailAndPassword(
+          auth,
+          authData.email,
+          authData.password
+        );
+
+        setUser(result.user.email);
+      } else {
+        const result = await createUserWithEmailAndPassword(
+          auth,
+          authData.email,
+          authData.password
+        );
+
+        setUser(result.user.email);
+      }
+    } catch (error) {
+      console.log("Authentication Error:", error.message);
+    }
   };
 
   return (
     <>
-      <h1>{isSignUp ? "Sign Up" : "Login"}</h1>
+      <h1>{isLogin ? "Login" : "Sign Up"}</h1>
 
       <form onSubmit={handleSubmit}>
-        <label htmlFor="email">Email</label>
+        <label>Email</label>
         <input
           type="email"
           placeholder="Enter your email"
-          value={input.email}
+          value={authData.email}
           onChange={(e) => handleChange("email", e)}
+          required
         />
 
         <br />
 
-        <label htmlFor="password">Password</label>
+        <label>Password</label>
         <input
           type="password"
           placeholder="Enter your password"
-          value={input.password}
+          value={authData.password}
           onChange={(e) => handleChange("password", e)}
+          required
         />
 
         <br />
 
         <button type="submit">
-          {isSignUp ? "Sign Up" : "Login"}
+          {isLogin ? "Login" : "Sign Up"}
         </button>
 
         <br />
 
         <button
           type="button"
-          onClick={() => setIsSignUp(!isSignUp)}
+          onClick={() => setIsLogin(!isLogin)}
         >
-          {isSignUp ? "Already account? Login" : "New User"}
+          {isLogin ? "New User? Sign Up" : "Already have an account? Login"}
         </button>
       </form>
+
+      {user && <h3>Welcome, {user}</h3>}
     </>
   );
 };
