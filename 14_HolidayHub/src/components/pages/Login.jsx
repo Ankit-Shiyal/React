@@ -1,5 +1,7 @@
 
 import React, { useState } from 'react'
+import { useNavigate } from "react-router-dom"
+
 import {
     signInWithEmailAndPassword,
     createUserWithEmailAndPassword,
@@ -12,6 +14,7 @@ import { auth } from "../../config/firebase"
 const googleProvider = new GoogleAuthProvider()
 
 const Auth = () => {
+     const navigate = useNavigate()
 
     const [authData, setAuthData] = useState({
         email: "",
@@ -39,6 +42,8 @@ const Auth = () => {
                     authData.password
                 )
                 setUser(result.user.email)
+
+                navigate("/trips")
             } else {
                 const result = await createUserWithEmailAndPassword(
                     auth,
@@ -46,6 +51,7 @@ const Auth = () => {
                     authData.password
                 )
                 setUser(result.user.email)
+                navigate("/trips")
             }
         } catch (error) {
             console.log(error.message)
@@ -56,6 +62,7 @@ const Auth = () => {
         try {
             const result = await signInWithPopup(auth, googleProvider)
             setUser(result.user.email)
+            navigate("/trips")
         } catch (error) {
             console.log(error.message)
         }
