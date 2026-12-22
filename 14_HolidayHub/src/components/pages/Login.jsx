@@ -1,6 +1,6 @@
 
 import React, { useState } from 'react'
-import { useNavigate } from "react-router-dom"
+import { useLocation, useNavigate } from "react-router-dom"
 
 import {
     signInWithEmailAndPassword,
@@ -15,6 +15,8 @@ const googleProvider = new GoogleAuthProvider()
 
 const Auth = () => {
      const navigate = useNavigate()
+     const location = useLocation()
+     const redirectTo = location.state?.from || "/trips"
 
     const [authData, setAuthData] = useState({
         email: "",
@@ -43,7 +45,7 @@ const Auth = () => {
                 )
                 setUser(result.user.email)
 
-                navigate("/trips")
+                navigate(redirectTo)
             } else {
                 const result = await createUserWithEmailAndPassword(
                     auth,
@@ -51,7 +53,7 @@ const Auth = () => {
                     authData.password
                 )
                 setUser(result.user.email)
-                navigate("/trips")
+                navigate(redirectTo)
             }
         } catch (error) {
             console.log(error.message)
@@ -62,7 +64,7 @@ const Auth = () => {
         try {
             const result = await signInWithPopup(auth, googleProvider)
             setUser(result.user.email)
-            navigate("/trips")
+            navigate(redirectTo)
         } catch (error) {
             console.log(error.message)
         }

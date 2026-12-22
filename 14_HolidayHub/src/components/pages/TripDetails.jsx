@@ -1,4 +1,6 @@
+import { useContext } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import { authContext } from "../../context/AuthContext";
 import { trips } from "../../data/trip";
 import {
   Container,
@@ -18,6 +20,15 @@ const TripDetails = () => {
   const trip = trips.find((t) => t.id === Number(id));
 
   const navigate = useNavigate();
+  const { user } = useContext(authContext);
+
+  const handleBookNow = () => {
+    if (user) {
+      navigate(`/book-now/${trip.id}`);
+    } else {
+      navigate("/auth", { state: { from: `/book-now/${trip.id}` } });
+    }
+  };
 
 
   return (
@@ -124,7 +135,7 @@ const TripDetails = () => {
               <h5 className="mb-3">{trip.duration}</h5>
 
               <div className="d-grid gap-2">
-                <Button variant="outline-success" onClick={() => navigate(`/book-now/${trip.id}`)}>Book now</Button>
+                <Button variant="outline-success" onClick={handleBookNow}>Book now</Button>
                 <Button variant="outline-secondary">Inquiry now </Button>
               </div>
             </Card>

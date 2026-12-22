@@ -7,6 +7,7 @@ import Trips from "./components/pages/Trips";
 import TripDetails from "./components/pages/TripDetails";
 import Auth from "./components/pages/Login";
 import BookNow from "./components/pages/BookNow";
+import ProtectedRoute from "./routes/ProtectedRoute";
 
 import AuthContextProvider from "./context/AuthContext";
 
@@ -34,7 +35,11 @@ const App = () => {
                 },
                 {
                     path: "book-now/:id",
-                    element: <BookNow />,
+                    element: (
+                        <ProtectedRoute>
+                            <BookNow />
+                        </ProtectedRoute>
+                    ),
                 },
             ],
         },
