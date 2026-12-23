@@ -9,30 +9,64 @@ import {
   Button,
   Card
 } from "react-bootstrap";
-import { useState } from "react";
+
+import { useContext, useState } from "react";
 import { trips } from "../../data/trip";
 
+import { authContext } from "../../context/AuthContext";
+
+import {
+  addDoc,
+  collection,
+} from "firebase/firestore";
+
+import { db } from "../../config/firebase";
+
 const BookNow = () => {
+
   const { id } = useParams();
+
   const trip = trips.find((t) => t.id === Number(id));
 
+  const { user } = useContext(authContext);
+
   const [formData, setFormData] = useState({
-    fullName: "",
-    email: "",
+    fullName: user.displayName ,
+    email: user.email,
     phone: "",
     travelDate: "",
     travelers: "1",
     message: "",
   });
+
   const handleChange = (field, e) => {
     setFormData((prev) => ({
       ...prev,
       [field]: e.target.value,
-    }))
-  }
-  const handleSubmit = (e) => {
+    }));
+  };
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    console.log(formData);
+
+    try {
+
+      const bookingData = {
+        ...formData,
+      };
+
+      const docRef = await addDoc(
+        collection(db, "bookings"),
+        bookingData
+      );
+
+      console.log("Booking Successfully Saved");
+
+    } catch (error) {
+
+      console.error("Booking Error:", error);
+
+    }
   };
 
   if (!trip) return null;
@@ -51,10 +85,16 @@ const BookNow = () => {
           />
 
           <h3 className="fw-bold mt-4">{trip.name}</h3>
-          <p className="text-secondary">{trip.destination}</p>
+
+          <p className="text-secondary">
+            {trip.destination}
+          </p>
 
           <h4 className="text-primary fw-bold">
-            ₹{trip.price} <small className="text-secondary fs-6">/ person</small>
+            ₹{trip.price}
+            <small className="text-secondary fs-6">
+              / person
+            </small>
           </h4>
         </Col>
 
@@ -62,7 +102,10 @@ const BookNow = () => {
           <Card className="border-0 shadow rounded-4">
             <Card.Body className="p-4">
 
-              <h3 className="fw-bold mb-2">Confirm Your Booking</h3>
+              <h3 className="fw-bold mb-2">
+                Confirm Your Booking
+              </h3>
+
               <p className="text-secondary mb-4">
                 Please fill in your details below.
               </p>
@@ -88,7 +131,6 @@ const BookNow = () => {
                     placeholder="Email Address"
                     value={formData.email}
                     onChange={(e) => handleChange("email", e)}
-
                     required
                   />
                   <label>Email Address</label>
@@ -103,7 +145,6 @@ const BookNow = () => {
                     maxLength={10}
                     value={formData.phone}
                     onChange={(e) => handleChange("phone", e)}
-
                     required
                   />
                   <label>Mobile Number</label>
@@ -116,11 +157,11 @@ const BookNow = () => {
                     placeholder="Travel Date"
                     value={formData.travelDate}
                     onChange={(e) => handleChange("travelDate", e)}
-
                     required
                   />
                   <label>Travel Date</label>
                 </Form.Floating>
+
                 <Form.Floating className="mb-3">
                   <Form.Control
                     type="number"
@@ -130,11 +171,11 @@ const BookNow = () => {
                     max="20"
                     value={formData.travelers}
                     onChange={(e) => handleChange("travelers", e)}
-
                     required
                   />
                   <label>Number of Travelers</label>
                 </Form.Floating>
+
                 <Form.Floating className="mb-4">
                   <Form.Control
                     as="textarea"
@@ -143,11 +184,9 @@ const BookNow = () => {
                     style={{ height: "110px" }}
                     value={formData.message}
                     onChange={(e) => handleChange("message", e)}
-
                   />
                   <label>Special Request (Optional)</label>
                 </Form.Floating>
-
 
                 <Button
                   type="submit"
