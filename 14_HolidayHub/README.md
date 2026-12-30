@@ -44,7 +44,7 @@ Click the link above to explore the live application.
 - Bootstrap (v5.3)
 - React Bootstrap (v2.10)
 - Context API
-- Custom CSS (Playfair Display & DM Sans fonts)
+- Custom CSS
 
 ### Backend & Services
 - Firebase Authentication (Email/Password & Google Sign-In)
